@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panou Administrator - Evacuator Auto</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #e9ecef; margin: 0; padding: 0; }
+    header { background: #343a40; color: white; text-align: center; padding: 20px; }
+    .container { max-width: 800px; margin: 40px auto; background: white; padding: 30px; border-radius: 10px; }
+    input, button { display: block; width: 100%; margin-bottom: 15px; padding: 10px; font-size: 16px; }
+    button { background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Panou Administrator</h1>
+  </header>
+  <div class="container">
+    <h2>Autentificare</h2>
+    <input type="text" placeholder="Nume utilizator" id="user">
+    <input type="password" placeholder="Parolă" id="pass">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <script>
+    function login() {
+      const user = document.getElementById('user').value;
+      const pass = document.getElementById('pass').value;
+      if (user === 'admin' && pass === '1234') {
+        alert('Autentificare reușită!');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Date incorecte!');
+      }
+    }
+  </script>
+</body>
+</html>

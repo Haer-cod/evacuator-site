@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panou Administrator - Evacuator Rapid</title>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;background:#f6f7fb;margin:0;padding:0;}
+    header{background:#0b1220;color:white;padding:16px;text-align:center;font-weight:700}
+    .container{max-width:900px;margin:20px auto;background:white;padding:20px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    label{display:block;margin-top:10px;font-weight:600}
+    input,textarea{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:6px;}
+    button{padding:10px 14px;margin-top:12px;border:none;border-radius:8px;background:#ff6b00;color:white;font-weight:600;cursor:pointer}
+    .admins{margin-top:20px;}
+    .admins ul{list-style:none;padding:0}
+    .admins li{background:#f2f4f8;padding:8px;border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  </style>
+</head>
+<body>
+<header>Panou Administrator</header>
+<div class="container">
+  <h2>Modificare informații site</h2>
+  <label>Titlu site</label>
+  <input id="siteTitle" type="text">
+
+  <label>Descriere</label>
+  <textarea id="siteLead" rows="3"></textarea>
+
+  <label>Telefon</label>
+  <input id="phone" type="text">
+
+  <label>Preț chemare (lei)</label>
+  <input id="price" type="number">
+
+  <button onclick="saveInfo()">Salvează modificările</button>
+
+  <h3>Galerie imagini</h3>
+  <input type="file" id="imgInput" accept="image/*">
+  <div id="gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"></div>
+
+  <div class="admins" id="adminSection" style="display:none;">
+    <h3>Administratori</h3>
+    <ul id="adminList"></ul>
+    <label>Nume utilizator nou</label>
+    <input id="newUser" type="text">
+    <label>Parolă nouă</label>
+    <input id="newPass" type="password">
+    <button onclick="addAdmin()">Adaugă administrator</button>
+  </div>
+
+  <button onclick="logout()" style="background:#374151;margin-top:20px">Deconectare</button>
+</div>
+
+<script>
+const STORAGE_KEY='evacuator_data_v1';
+const SESSION_USER='evacuator_current_user';
+
+function loadData(){return JSON.parse(localStorage.getItem(STORAGE_KEY));}
+function saveData(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}
+
+const user=JSON.parse(sessionStorage.getItem(SESSION_USER));
+if(!user){alert('Nu ești autentificat!');location.href='index.html';}
+
+const data=loadData();
+document.getElementById('siteTitle').value=data.siteTitle;
+document.getElementById('siteLead').value=data.siteLead;
+document.getElementById('phone').value=data.phone;
+document.getElementById('price').value=data.price;
+
+if(data.images&&data.images.length){
+  data.images.forEach(src=>{
+    const img=document.createElement('img');
+    img.src=src;img.style.width='120px';img.style.height='80px';img.style.objectFit='cover';img.style.borderRadius='6px';
+    document.getElementById('gallery').appendChild(img);
+  });
+}
+
+function saveInfo(){
+  data.siteTitle=document.getElementById('siteTitle').value;
+  data.siteLead=document.getElementById('siteLead').value;
+  data.phone=document.getElementById('phone').value;
+  data.price=parseFloat(document.getElementById('price').value);
+  saveData(data);
+  alert('Modificările au fost salvate.');
+}
+
+document.getElementById('imgInput').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(file){
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      data.images.push(ev.target.result);
+      saveData(data);
+      const img=document.createElement('img');
+      img.src=ev.target.result;
+      img.style.width='120px';img.style.height='80px';img.style.objectFit='cover';img.style.borderRadius='6px';
+      document.getElementById('gallery').appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+if(user.owner){
+  document.getElementById('adminSection').style.display='block';
+  refreshAdmins();
+}
+function refreshAdmins(){
+  const list=document.getElementById('adminList');
+  list.innerHTML='';
+  data.admins.forEach(a=>{
+    const li=document.createElement('li');
+    li.textContent=a.username+(a.owner?' (principal)':'');
+    if(!a.owner){
+      const del=document.createElement('button');
+      del.textContent='Șterge';
+      del.style.background='#dc2626';
+      del.onclick=()=>{data.admins=data.admins.filter(x=>x.username!==a.username);saveData(data);refreshAdmins();};
+      li.appendChild(del);
+    }
+    list.appendChild(li);
+  });
+}
+function addAdmin(){
+  const u=document.getElementById('newUser').value.trim();
+  const p=document.getElementById('newPass').value;
+  if(!u||!p)return alert('Completează toate câmpurile');
+  data.admins.push({username:u,password:p,owner:false});
+  saveData(data);
+  document.getElementById('newUser').value='';
+  document.getElementById('newPass').value='';
+  refreshAdmins();
+}
+
+function logout(){
+  sessionStorage.clear();
+  location.href='index.html';
+}
+</script>
+</body>
+</html>
